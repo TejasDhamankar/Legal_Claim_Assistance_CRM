@@ -310,3 +310,54 @@ export const DYNAMIC_FIELDS: Record<
 };
 
 DYNAMIC_FIELDS['Juvenile Detention Center (JDC)'] = DYNAMIC_FIELDS['Illinois Abuse'];
+
+/* ───────────── STANDARD CASE INTAKE (shared question set) ─────────
+ * First/last name, street address, phone, email and DOB live on the
+ * lead form; these are the remaining contact, case, diagnosis, POA
+ * and victim questions.
+ */
+const STANDARD_CASE_INTAKE: (typeof DYNAMIC_FIELDS)[string] = [
+  // Contact details not covered by the core lead form
+  { key: 'Middle Name', label: 'Middle Name', type: 'text' },
+  { key: 'City', label: 'City', type: 'text', required: true },
+  { key: 'State', label: 'State', type: 'text', required: true },
+  { key: 'Gender', label: 'Gender', type: 'radio', required: true, options: [
+      { label: 'Male', value: 'Male' },
+      { label: 'Female', value: 'Female' },
+      { label: 'Other', value: 'Other' }
+    ]
+  },
+  { key: 'Area Code', label: 'Area Code', type: 'text', required: true },
+
+  // Case information
+  { key: 'Case Number', label: 'Case Number', type: 'text' },
+  { key: 'Date First Exposure', label: 'Date First Exposure', type: 'date' },
+  { key: 'Date Last Exposure', label: 'Date Last Exposure', type: 'date' },
+  { key: 'Description', label: 'Description', type: 'textarea' },
+
+  // Diagnosis information
+  { key: 'Diagnosis', label: 'Diagnosis', type: 'text' },
+  { key: 'Diagnosis Year', label: 'Diagnosis Year', type: 'date' },
+  { key: "Diagnosing Doctor's Name", label: "Diagnosing Doctor's Name", type: 'text' },
+  { key: "Treating Doctor's Name", label: "Treating Doctor's Name", type: 'text' },
+  { key: "Diagnosing Hospital's Name", label: "Diagnosing Hospital's Name", type: 'text' },
+  { key: 'Treating Facility Name', label: 'Treating Facility Name', type: 'text' },
+  { key: "Diagnosing Hospital's Address", label: "Diagnosing Hospital's Address", type: 'text' },
+  { key: 'Treating Facility Address', label: 'Treating Facility Address', type: 'text' },
+  { key: 'Diagnosing Facility Phone Number', label: 'Diagnosing Facility Phone Number', type: 'phone' },
+  { key: 'Treating Facility Phone Number', label: 'Treating Facility Phone Number', type: 'phone' },
+
+  // POA
+  { key: 'Power Of Attorney', label: 'Power Of Attorney (POA)', type: 'text' },
+
+  // Victim
+  { key: 'Victim Name', label: 'Victim Name', type: 'text' },
+  { key: 'Victim Full Name', label: 'Victim Full Name', type: 'text' },
+  { key: 'Victim Last Name', label: 'Victim Last Name', type: 'text' },
+  { key: 'Victim DOB', label: 'Victim DOB', type: 'date' },
+  { key: 'Victim DOD', label: 'Victim DOD', type: 'date' },
+];
+
+for (const tort of ['Bard Port', 'Lung Cancer', 'Chlorpyrifos', 'AirTag', 'JDC PA']) {
+  DYNAMIC_FIELDS[tort] = STANDARD_CASE_INTAKE;
+}
