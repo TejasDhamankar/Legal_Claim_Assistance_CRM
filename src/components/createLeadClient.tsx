@@ -44,21 +44,38 @@ import {
 import { toast } from '@/components/ui/use-toast';
 import { motion } from 'framer-motion';
 import { DateInput } from '@/components/ui/DateInput';
-import { DYNAMIC_FIELDS } from '@/lib/dynamic-fields';
+import { DYNAMIC_FIELDS, ALL_OPTIONAL_TYPES } from '@/lib/dynamic-fields';
 
 const APPLICATION_TYPES = Object.keys(DYNAMIC_FIELDS);
 
 // Schema updated to accept strings for dates in 'YYYY-MM-DD' format
+const CORE_REQUIRED_MESSAGES = {
+  firstName: 'First name is required',
+  lastName: 'Last name is required',
+  email: 'Email is required',
+  phone: 'Phone number is required',
+  dateOfBirth: 'Date of birth is required',
+  address: 'Address is required',
+} as const;
+
+// Core contact fields are required unless the tort makes everything optional
 const formSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
-  email: z.string().email('Invalid email address'),
-  phone: z.string().min(1, 'Phone number is required'),
-  dateOfBirth: z.string().min(1, 'Date of birth is required'),
-  address: z.string().min(1, 'Address is required'),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string().email('Invalid email address').or(z.literal('')),
+  phone: z.string(),
+  dateOfBirth: z.string(),
+  address: z.string(),
   applicationType: z.string().min(1, 'Application type is required'),
   lawsuit: z.string().optional(),
   notes: z.string().optional(),
+}).superRefine((values, ctx) => {
+  if (ALL_OPTIONAL_TYPES.has(values.applicationType)) return;
+  for (const [key, message] of Object.entries(CORE_REQUIRED_MESSAGES)) {
+    if (!values[key as keyof typeof CORE_REQUIRED_MESSAGES].trim()) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message });
+    }
+  }
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -323,7 +340,7 @@ export default function CreateLeadClient({ mode = 'create', leadId }: CreateLead
                       <FormItem className={fieldName === 'address' ? 'md:col-span-2' : ''}>
                         <FormLabel className="text-sm capitalize">
                           {fieldName.replace(/([A-Z])/g, ' $1')}
-                          {(fieldName === 'firstName' || fieldName === 'lastName' || fieldName === 'email' || fieldName === 'phone' || fieldName === 'dateOfBirth' || fieldName === 'address') && '*'}
+                          {!ALL_OPTIONAL_TYPES.has(selectedType) && '*'}
                         </FormLabel>
                         <FormControl>
                           {fieldName === 'dateOfBirth' ? (

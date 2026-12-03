@@ -43,13 +43,13 @@ import {
 } from 'lucide-react';
 import { toast } from '@/components/ui/use-toast';
 import { motion } from 'framer-motion';
-import { DYNAMIC_FIELDS } from '@/lib/dynamic-fields';
+import { DYNAMIC_FIELDS, ALL_OPTIONAL_TYPES } from '@/lib/dynamic-fields';
 
 const APPLICATION_TYPES = Object.keys(DYNAMIC_FIELDS);
 
 const formSchema = z.object({
-  firstName: z.string().min(1, 'First name is required'),
-  lastName: z.string().min(1, 'Last name is required'),
+  firstName: z.string(),
+  lastName: z.string(),
   email: z.string().email('Invalid email').optional().or(z.literal('')),
   phone: z.string().optional(),
   dateOfBirth: z.string().optional(),
@@ -57,6 +57,11 @@ const formSchema = z.object({
   applicationType: z.string().min(1, 'Application type is required'),
   lawsuit: z.string().optional(),
   notes: z.string().optional(),
+}).superRefine((values, ctx) => {
+  // Name is required unless the tort makes every field optional
+  if (ALL_OPTIONAL_TYPES.has(values.applicationType)) return;
+  if (!values.firstName.trim()) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['firstName'], message: 'First name is required' });
+  if (!values.lastName.trim()) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['lastName'], message: 'Last name is required' });
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -244,7 +249,7 @@ export default function PublicLeadPage() {
                       <FormItem className={name === 'address' ? 'md:col-span-2' : ''}>
                         <FormLabel>
                           {name.replace(/([A-Z])/g, ' $1')}
-                          {(name === 'firstName' || name === 'lastName') && '*'}
+                          {(name === 'firstName' || name === 'lastName') && !ALL_OPTIONAL_TYPES.has(selectedType) && '*'}
                         </FormLabel>
                         <FormControl>
                           <Input

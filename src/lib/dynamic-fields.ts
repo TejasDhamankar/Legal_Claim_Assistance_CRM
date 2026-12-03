@@ -358,6 +358,10 @@ const STANDARD_CASE_INTAKE: (typeof DYNAMIC_FIELDS)[string] = [
   { key: 'Victim DOD', label: 'Victim DOD', type: 'date' },
 ];
 
-for (const tort of ['Bard Port', 'Lung Cancer', 'Chlorpyrifos', 'AirTag', 'JDC PA']) {
+/** Torts where every question, including the core contact fields
+ *  (name, email, phone, DOB, address), is optional. */
+export const ALL_OPTIONAL_TYPES = new Set(['Bard Port', 'Lung Cancer', 'Chlorpyrifos', 'AirTag', 'JDC PA']);
+
+for (const tort of ALL_OPTIONAL_TYPES) {
   DYNAMIC_FIELDS[tort] = STANDARD_CASE_INTAKE;
 }
