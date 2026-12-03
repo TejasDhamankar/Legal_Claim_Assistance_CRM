@@ -319,15 +319,15 @@ DYNAMIC_FIELDS['Juvenile Detention Center (JDC)'] = DYNAMIC_FIELDS['Illinois Abu
 const STANDARD_CASE_INTAKE: (typeof DYNAMIC_FIELDS)[string] = [
   // Contact details not covered by the core lead form
   { key: 'Middle Name', label: 'Middle Name', type: 'text' },
-  { key: 'City', label: 'City', type: 'text', required: true },
-  { key: 'State', label: 'State', type: 'text', required: true },
-  { key: 'Gender', label: 'Gender', type: 'radio', required: true, options: [
+  { key: 'City', label: 'City', type: 'text' },
+  { key: 'State', label: 'State', type: 'text' },
+  { key: 'Gender', label: 'Gender', type: 'radio', options: [
       { label: 'Male', value: 'Male' },
       { label: 'Female', value: 'Female' },
       { label: 'Other', value: 'Other' }
     ]
   },
-  { key: 'Area Code', label: 'Area Code', type: 'text', required: true },
+  { key: 'Area Code', label: 'Area Code', type: 'text' },
 
   // Case information
   { key: 'Case Number', label: 'Case Number', type: 'text' },
